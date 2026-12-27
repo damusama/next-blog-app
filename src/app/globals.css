@@ -1,1 +1,45 @@
 @import "tailwindcss";
+
+html {
+  background: #ffffff;
+}
+
+.pattern-bg {
+  min-height: 100vh;
+  background: transparent;
+  position: relative;
+  isolation: isolate;
+}
+
+.pattern-bg::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+
+  background: linear-gradient(
+    135deg,
+    #e9def4 0%,
+    #e7e4f4 45%,
+    #dceafa 100%
+  );
+
+  -webkit-mask-image: url("/pastel-tiles.svg");
+  -webkit-mask-repeat: repeat;
+  -webkit-mask-size: 360px 360px;
+
+  mask-image: url("/pastel-tiles.svg");
+  mask-repeat: repeat;
+  mask-size: 360px 360px;
+}
+
+.pattern-bg > * {
+  position: relative;
+  z-index: 1;
+}
+
+.pattern-bg > header {
+  position: sticky;
+  z-index: 50;
+}

@@ -1,7 +1,5 @@
 "use client";
 import { useState } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faEnvelope, faKey } from "@fortawesome/free-solid-svg-icons";
 import { cn } from "cn";
 import ValidationAlert from "../_components/ValidationAlert";
 import { supabase } from "@/utils/supabase";
@@ -55,23 +53,26 @@ const Page: React.FC = () => {
   };
 
   return (
-    <main>
-      <div className="mb-2 text-2xl font-bold">ログイン</div>
-      <ValidationAlert msg={loginError} />
+    <main className="mx-auto w-full max-w-md py-10">
+      <section className="rounded-xl border border-sky-200 bg-white px-5 py-6 shadow-sm">
+        <p className="text-sm font-semibold text-violet-500">Admin</p>
+        <h1 className="mt-1 text-2xl font-bold text-slate-800">ログイン</h1>
+        <span className="mt-2 block h-0.5 w-12 rounded-full bg-sky-300" />
+
+        <ValidationAlert msg={loginError} />
       <form
         onSubmit={handleSubmit}
-        className={cn("mb-4 space-y-4", isSubmitting && "opacity-50")}
+        className={cn("mt-5 space-y-5", isSubmitting && "opacity-50")}
       >
-        <div className="space-y-1">
-          <label htmlFor="email" className="block font-bold">
-            <FontAwesomeIcon icon={faEnvelope} className="mr-1" />
-            ログインID（email）
+        <div className="space-y-2">
+          <label htmlFor="email" className="block font-bold text-sky-700">
+            ログインID
           </label>
           <input
             type="text"
             id="email"
             name="email"
-            className="w-full rounded-md border-2 px-2 py-1"
+            className="w-full rounded-xl border border-sky-200 px-4 py-3 outline-none transition focus:border-sky-400"
             placeholder="hoge@example.com"
             value={email}
             onChange={(e) => updateEmailField(e.target.value)}
@@ -80,16 +81,15 @@ const Page: React.FC = () => {
           <ValidationAlert msg={emailError} />
         </div>
 
-        <div className="space-y-1">
-          <label htmlFor="password" className="block font-bold">
-            <FontAwesomeIcon icon={faKey} className="mr-1" />
+        <div className="space-y-2">
+          <label htmlFor="password" className="block font-bold text-sky-700">
             パスワード
           </label>
           <input
             type="password"
             id="password"
             name="password"
-            className="w-full rounded-md border-2 px-2 py-1"
+            className="w-full rounded-xl border border-sky-200 px-4 py-3 outline-none transition focus:border-sky-400"
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -97,12 +97,13 @@ const Page: React.FC = () => {
           />
         </div>
 
-        <div className="flex justify-end">
+        <div className="flex justify-end pt-1">
           <button
             type="submit"
             className={cn(
-              "rounded-md px-5 py-1 font-bold",
-              "bg-indigo-500 text-white hover:bg-indigo-600",
+              "rounded-lg border-2 border-sky-500 px-5 py-2 font-bold text-white",
+              "bg-[linear-gradient(180deg,#79d8f6_0%,#79d8f6_48%,#3fbbe1_49%,#3fbbe1_100%)]",
+              "shadow-[inset_0_1px_0_rgba(255,255,255,.85),0_2px_0_rgba(14,116,144,.55)]",
               "disabled:cursor-not-allowed disabled:opacity-50",
             )}
             disabled={
@@ -116,6 +117,7 @@ const Page: React.FC = () => {
           </button>
         </div>
       </form>
+      </section>
     </main>
   );
 };

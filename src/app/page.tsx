@@ -48,8 +48,10 @@ const Page: React.FC = () => {
   }
 
   return (
-    <main>
-      <div className="mb-2 text-2xl font-bold">Posts</div>
+    <main className="py-2">
+      <h1 className="mb-5 text-2xl font-bold text-slate-800 sm:text-3xl">
+        投稿記事一覧
+      </h1>
       <div className="space-y-3">
         {posts.map((post) => (
           <PostSummary key={post.id} post={post} />

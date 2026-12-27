@@ -57,7 +57,8 @@ const Page: React.FC = () => {
     return <div>指定idの投稿の取得に失敗しました。</div>;
   }
 
-  const safeHTML = DOMPurify.sanitize(post.content, {
+  const contentWithLineBreaks = post.content.replace(/\r\n?/g, "\n").replace(/\n/g, "<br />");
+  const safeHTML = DOMPurify.sanitize(contentWithLineBreaks, {
     ALLOWED_TAGS: ["b", "strong", "i", "em", "u", "br"],
   });
 
