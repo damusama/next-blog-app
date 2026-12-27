@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSpinner } from "@fortawesome/free-solid-svg-icons";
@@ -30,6 +30,8 @@ const Page: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [textColor, setTextColor] = useState("#334155");
+  const editorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -67,6 +69,31 @@ const Page: React.FC = () => {
       cancelled = true;
     };
   }, [id]);
+
+  useEffect(() => {
+    if (!post || !editorRef.current) return;
+    const hasHtmlTag = /<[a-z][^>]*>/i.test(post.content);
+    const initialContent = hasHtmlTag
+      ? post.content
+      : post.content.replace(/\r\n?/g, "\n").replace(/\n/g, "<br>");
+    if (editorRef.current.innerHTML !== initialContent) {
+      editorRef.current.innerHTML = initialContent;
+    }
+  }, [post]);
+
+  const applyEditorCommand = (command: string, value?: string) => {
+    editorRef.current?.focus();
+    document.execCommand(command, false, value);
+    if (editorRef.current) {
+      setContent(editorRef.current.innerHTML);
+    }
+  };
+
+  const updateEditorContent = () => {
+    if (editorRef.current) {
+      setContent(editorRef.current.innerHTML);
+    }
+  };
 
   const handleDelete = async () => {
     if (!window.confirm(`「${post?.title ?? "この投稿"}」を削除しますか？`)) {
@@ -195,16 +222,65 @@ const Page: React.FC = () => {
           </div>
         </fieldset>
 
-        <label className="block">
+        <div>
           <span className="mb-2 block text-sm font-bold text-sky-700">本文</span>
-          <textarea
-            value={content}
-            onChange={(event) => setContent(event.target.value)}
-            rows={14}
-            className="w-full resize-y rounded-xl border border-sky-200 bg-white px-4 py-3 leading-7 text-slate-800 shadow-sm outline-none focus:border-sky-400"
-            required
+          <div className="mb-2 flex h-8 items-center gap-3 border-b border-sky-200 pb-1">
+            <button
+              type="button"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => applyEditorCommand("bold")}
+              className="font-bold text-sky-900"
+            >
+              B
+            </button>
+            <input
+              type="color"
+              value={textColor}
+              onInput={(event) => {
+                const color = event.currentTarget.value;
+                setTextColor(color);
+                applyEditorCommand("foreColor", color);
+              }}
+              className="h-6 w-6 cursor-pointer rounded-none bg-transparent p-0"
+              aria-label="文字色"
+            />
+            <div className="flex h-6 items-center gap-2" aria-label="文字サイズ">
+              <button
+                type="button"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => applyEditorCommand("fontSize", "2")}
+                className="h-6 px-1 text-xs leading-6 text-sky-900"
+              >
+                小
+              </button>
+              <button
+                type="button"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => applyEditorCommand("fontSize", "3")}
+                className="h-6 px-1 text-sm leading-6 text-sky-900"
+              >
+                中
+              </button>
+              <button
+                type="button"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => applyEditorCommand("fontSize", "5")}
+                className="h-6 px-1 text-base leading-6 text-sky-900"
+              >
+                大
+              </button>
+            </div>
+          </div>
+          <div
+            ref={editorRef}
+            contentEditable
+            suppressContentEditableWarning
+            role="textbox"
+            aria-multiline="true"
+            onInput={updateEditorContent}
+            className="min-h-72 max-h-[70vh] overflow-y-auto rounded-xl border border-sky-200 bg-white px-4 py-3 leading-7 text-slate-800 shadow-sm outline-none focus:border-sky-400"
           />
-        </label>
+        </div>
 
         <div className="flex flex-wrap justify-end gap-2">
           <button
